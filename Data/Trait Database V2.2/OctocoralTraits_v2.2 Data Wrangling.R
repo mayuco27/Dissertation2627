@@ -1,10 +1,15 @@
 library(readr)
 library(dplyr)
 library(stringr)
+library(ggplot2)
+library(sf)
+library(rnaturalearth)
+library(rnaturalearthdata)
+library(htmlwidgets)
 
-
+OctocoralTraits_v2_2 <- read_csv("Data/Trait Database V2.2/OctocoralTraits_v2_2.csv")
+traits <- OctocoralTraits_v2_2
 # 0. Structure of whole dataset
-traits <- read_csv("OctocoralTraits_v2_2.csv")
 names(traits) # Column names
 glimpse(traits) # Data structure
 
@@ -65,7 +70,7 @@ cleaned_traits %>%
 summary(cleaned_traits)
 
 # ----------------------------------------------
-# 1. Spatial filtering (Isolate Atlantic ocean)
+# 1. filtering Isolate Atlantic ocean
 # Identify species-level records
 global_traits <- cleaned_traits %>%
   filter(
@@ -91,5 +96,68 @@ tibble(
 
 atlantic_traits <- cleaned_traits %>%
   inner_join(atlantic_coords, by = c("latitude", "longitude"))
+
+# ----------------------------------------------
+# 2. Plotting map of Atlantic Ocean trait database
+
+# Clean the dataset by explicitly dropping the spatial geometry metadata
+# This converts it into a pure, clean data frame table
+plot_ready_data <- result_df %>% st_drop_geometry()
+
+# 2. Build the map using the correct spelling: "longitude"
+Atlantic_Coordinates_map <- leaflet(data = plot_ready_data) %>%
+  addCircleMarkers(
+    lng = ~longitude,  
+    lat = ~latitude,   
+    radius = 5,
+    color = "blue",
+    stroke = FALSE, 
+    fillOpacity = 0.7,
+    popup = ~paste("Lat:", latitude, "<br>Lon:", longitude)
+  )
+
+
+saveWidget(Atlantic_Coordinates_map, file = "atlantic_ocean_map.html", selfcontained = TRUE) # background map not showing because it is an interactive map
+
+#
+world_land <- ne_countries(scale = "medium", returnclass = "sf")  # World polygon data
+
+atlantic_static_map <- ggplot() +
+  geom_sf(data = world_land, fill = "grey85", color = "grey50", linewidth = 0.2) +
+  geom_point(
+    data = plot_ready_data,
+    aes(x = longitude, y = latitude),
+    color = "#0072B2", 
+    alpha = 0.6,
+    size = 1.5
+  ) +
+  coord_sf(xlim = c(-100, 30), ylim = c(-60, 75), expand = FALSE) +
+  theme_bw() +
+  theme(
+    panel.background = element_rect(fill = "#F4F8FB"), # 海の背景色を薄い水色に
+    panel.grid.major = element_line(color = "grey85", linetype = "dashed", linewidth = 0.3),
+    axis.title = element_text(size = 11, face = "bold"),
+    plot.title = element_text(size = 13, face = "bold")
+  ) +
+  labs(
+    title = "Distribution of Octocoral Trait Records in the Atlantic Ocean",
+    x = "Longitude",
+    y = "Latitude"
+  )
+
+print(atlantic_static_map)
+
+
+ggsave(
+  filename = "atlantic_octocoral_map.png",
+  plot = atlantic_static_map,
+  width = 8,
+  height = 7,
+  dpi = 300
+)
+
+
+#
+
 
 
