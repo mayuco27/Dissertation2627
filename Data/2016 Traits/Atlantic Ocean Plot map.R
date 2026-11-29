@@ -1,3 +1,4 @@
+
 library(leaflet)
 library(sf)
 
@@ -18,7 +19,7 @@ Atlantic_Coordinates_map <- leaflet(data = plot_ready_data) %>%
     popup = paste("Lat:", plot_ready_data$latitude, "<br>Lon:", plot_ready_data$longitude)
   )
 # 3. Save the widget
-install.packages("htmlwidgets")
+
 library(htmlwidgets)
 saveWidget(Atlantic_Coordinates_map, file = "atlantic_ocean_map.html", selfcontained = TRUE)
 

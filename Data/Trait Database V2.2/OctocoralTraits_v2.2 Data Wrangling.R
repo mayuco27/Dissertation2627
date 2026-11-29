@@ -9,23 +9,6 @@ library(htmlwidgets)
 
 OctocoralTraits_v2_2 <- read_csv("Data/Trait Database V2.2/OctocoralTraits_v2_2.csv")
 traits <- OctocoralTraits_v2_2
-# 0. Structure of whole dataset
-names(traits) # Column names
-glimpse(traits) # Data structure
-
-# 0.1. Trait Counts 
-traits %>% 
-  count(trait_name, sort = TRUE) 
-
-# 0.2. Species Counts
-traits %>%
-  summarise(
-    n_species = n_distinct(specie_name),
-    n_locations = n_distinct(location_id),
-    n_traits = n_distinct(trait_name)
-  )
-
-# 0.3. Cleaning Dataset
 
 cleaned_traits <- traits %>%
   # Remove rows that don't have an actual trait value
@@ -50,7 +33,7 @@ cleaned_traits %>%
   )
 
 # Check duplicate coordinates in atlantic_coords
-atlantic_coords %>%
+atlantic_coords %>% 
   count(latitude, longitude) %>%
   filter(n > 1) %>%
   arrange(desc(n))
@@ -94,8 +77,21 @@ tibble(
   )
 )
 
-atlantic_traits <- cleaned_traits %>%
+atlantic_traits <- location_traits %>%
   inner_join(atlantic_coords, by = c("latitude", "longitude"))
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # ----------------------------------------------
 # 2. Plotting map of Atlantic Ocean trait database
