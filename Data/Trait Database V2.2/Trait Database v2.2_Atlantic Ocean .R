@@ -10,7 +10,7 @@ atlantic_coords
 ## ------
 
 # 2. 
-# 2.a. First, convert text columns into true numeric numbers
+# 2.a.  convert text columns into true numeric numbers
 octo_numeric <- octo_data_raw %>%
   mutate(
     latitude = as.numeric(latitude),

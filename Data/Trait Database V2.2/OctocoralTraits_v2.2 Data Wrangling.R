@@ -7,6 +7,7 @@ library(rnaturalearth)
 library(rnaturalearthdata)
 library(htmlwidgets)
 
+
 OctocoralTraits_v2_2 <- read_csv("Data/Trait Database V2.2/OctocoralTraits_v2_2.csv")
 traits <- OctocoralTraits_v2_2
 
@@ -55,20 +56,28 @@ View(atlantic_traits)
 
 
 
-
-
 # Check duplicate coordinates in atlantic_coords
-atlantic_coords <- atlantic_traits %>% 
+coords <- atlantic_traits %>% 
   count(latitude, longitude) %>%
-  filter(n > 1) %>%
   arrange(desc(n))
+
+# Filter coordinates inside the Atlantic Ocean
+atlantic_polygon <- st_transform(atlantic_polygon, 4326)
+
+atlantic_coords <- coords %>%
+  filter(!is.na(longitude), !is.na(latitude), 
+         longitude != 0, latitude != 0) %>%
+  st_as_sf(coords = c("longitude", "latitude"), crs = 4326, remove = FALSE) %>%
+  st_filter(atlantic_polygon) %>%
+  st_drop_geometry()
 
 # Verify the cleaned data
 View(atlantic_coords)
 
 
-
-
+# なぜatlantic coords（マスターtrait csvからfilter）とresults=df (location csvから直接)のplot数に違いがあるのか？（29）
+diff_locs <- anti_join(result_df, atlantic_traits, by = "location_name")
+View(diff_locs)　# results dfのほうには、global estimateなども含まれていた、座標0-0の箇所
 
 
 

@@ -3,9 +3,11 @@ library(leaflet)
 library(sf)
 
 # 1. Clean the dataset by explicitly dropping the spatial geometry metadata
-# This converts it into a pure, clean data frame table
+# converts it into a pure, clean data frame table
 plot_ready_data <- result_df %>% st_drop_geometry()
 
+
+# Delete the section below ----------------------
 # 2. Build the map using the correct spelling: "longitude"
 Atlantic_Coordinates_map <- leaflet(data = plot_ready_data) %>%
   addTiles() %>% 
@@ -19,9 +21,10 @@ Atlantic_Coordinates_map <- leaflet(data = plot_ready_data) %>%
     popup = paste("Lat:", plot_ready_data$latitude, "<br>Lon:", plot_ready_data$longitude)
   )
 # 3. Save the widget
-
 library(htmlwidgets)
 saveWidget(Atlantic_Coordinates_map, file = "atlantic_ocean_map.html", selfcontained = TRUE)
+#----------------------------------------------
+
 
 # Non-interactive map 
 world_land <- ne_countries(scale = "medium", returnclass = "sf")  # World polygon data

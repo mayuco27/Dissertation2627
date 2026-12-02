@@ -24,6 +24,7 @@ my_points_sf <- st_as_sf(
   remove = FALSE  
 )
 
+
 # 4. Filter coordinates inside the Atlantic Ocean
 atlantic_points_sf <- st_intersection(my_points_sf, atlantic_polygon)
 
