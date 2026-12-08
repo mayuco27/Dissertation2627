@@ -1,8 +1,7 @@
-
-
 library(dplyr)
 library(ggplot2)
 library(mgcv)
+library(patchwork)
 
 #-------------------------------------------
 #obis-26 -----------------------------------
@@ -79,6 +78,39 @@ p2 <- ggplot(sst_summary,
   theme_minimal()
 
 p1 / p2
+
+
+# Dataset size
+dim(obis_tutorial)
+
+# Available variables
+names(obis_tutorial)
+
+# Aggregated data
+print(sst_summary, n = Inf)
+
+# Number of temperature bins
+nrow(sst_summary)
+
+# Correlation between records and richness
+cor(
+  sst_summary$n_records,
+  sst_summary$species_richness,
+  method = "spearman"
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # 2. Plot: Species Richness vs. Bathymetry (Depth)
 obis_tutorial %>%

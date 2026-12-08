@@ -10,8 +10,6 @@ atlantic_polygon <- ocean_features %>%
 
 # 2. Read your CSV file
 locations <- read_csv("~/Dissertation2627/Data/2016 Traits/locations.csv")
-View(locations)
-
 # 2.1. FIX: Remove rows where longitude or latitude is missing (NA)
 locations_clean <- locations %>%
   filter(!is.na(longitude) & !is.na(latitude)) 
